@@ -1,22 +1,26 @@
-// The Easiest Bounty in the World — entry for make.fun.
+// The Easiest Bounty in the World — a one-word entry for make.fun.
 //
-// The entry is the single word in entry.txt: murmuration — a flock of
-// starlings swirling at dusk, a word that sounds like what it means and
-// needs no explanation to hit.
+// psithurism: the sound of wind moving through trees. That is the whole
+// entry, and it is the only thing this program has to deliver.
 //
-// The program writes that text byte-for-byte to /output/entry.txt. It runs
-// with Node 22+, standard library only, no network, and writes the same
-// bytes on every run.
+// The program copies the word from entry.txt into /output/entry.txt,
+// byte for byte, on every run. Node 22+, standard library only, no
+// network, and the same ten bytes land in /output each time.
 //
-// Local run: mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-// Verified 2026-12-05: two local runs write byte-identical output.
+// Try it locally:
+//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const source = new URL('./entry.txt', import.meta.url);
 
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, 'entry.txt'), readFileSync(join(here, 'entry.txt')));
+mkdirSync(outputDir, { recursive: true });
+copyFileSync(source, join(outputDir, 'entry.txt'));
+
+// Self-check: the copy must be exact, or the entry is not the word.
+const written = readFileSync(join(outputDir, 'entry.txt'));
+if (!written.equals(readFileSync(source))) {
+  throw new Error('entry copy mismatch');
+}
